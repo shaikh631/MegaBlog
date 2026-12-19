@@ -13,7 +13,6 @@
     "@reduxjs/toolkit": "^2.11.2",
     "@tailwindcss/vite": "^4.2.4",
     "@tinymce/tinymce-react": "^6.3.0",
-    "appwrite": "^25.0.0",
     "html-react-parser": "^6.0.1",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",

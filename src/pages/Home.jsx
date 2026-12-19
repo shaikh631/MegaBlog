@@ -1,20 +1,28 @@
-import React, {useEffect , useState} from 'react'
-import service from '../appwrite/config'
+import {useEffect , useState} from 'react'
+import postsService from '../services/posts.js'
 import { Container , PostCard } from '../components'
 
 
 function Home() {
     const [posts , setpost] = useState(null)
+    const [error, setError] = useState("")
 
     useEffect(() => {
-        service.getPosts().then((res) =>{
-            if(res){
-                setpost(res.documents || [])
-            } else {
+        postsService.getPosts()
+            .then(setpost)
+            .catch((requestError) => {
+                setError(requestError.message)
                 setpost([])
-            }
-        }).catch(() => setpost([]))
+            })
     },[] )
+
+    if (error) {
+        return (
+            <div className="w-full min-h-screen flex items-center justify-center">
+                <p className="text-red-600" role="alert">{error}</p>
+            </div>
+        )
+    }
 
     if (posts === null) {
         return (

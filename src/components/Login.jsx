@@ -1,40 +1,24 @@
-import React,{useState} from 'react'
-import {Button, Input, Logo} from "./index"
+import {useState} from 'react'
+import {Button, Input} from "./index"
 import { Link , useNavigate } from 'react-router-dom'
 import { login as authlogin } from '../store/authSlice'
 import { useDispatch } from 'react-redux'
 import { useForm } from "react-hook-form";
-import authService  from '../appwrite/auth'
+import authService from '../services/auth.js'
 
 
 function Login() {
     const navigate = useNavigate() ;
     const dispatch = useDispatch();
-    const {register, handleSubmit, formState: { errors }} = useForm() ;
+    const {register, handleSubmit, formState: { errors, isSubmitting }} = useForm() ;
     const [error , seterror] = useState("");
 
     const login = async (data) => {
         seterror("");
         try {
-            console.log("Login: Attempting login...", data.email)
-            console.log("Name...", data.name)
-            
-
             const session = await authService.login(data)
-            if (session) {
-                console.log("Login: Session created. Fetching user...")
-                const userData = await authService.getCurrentUser()
-                if (userData) {
-                    console.log("Login: Got user data. Dispatching action...")
-                    const safeUser = JSON.parse(JSON.stringify(userData));
-                    dispatch(authlogin({ userData: safeUser }))
-                    navigate("/")
-                } else {
-                    seterror("Login successful but couldn't fetch user data. Check Appwrite CORS and session settings.")
-                }
-            } else {
-                seterror("Login failed. Check console for Appwrite errors and verify credentials.")
-            }
+            dispatch(authlogin({ userData: session.user }))
+            navigate("/")
         } catch (error) {
             console.error("Login error:", error)
             seterror(error?.message || String(error))
@@ -96,10 +80,6 @@ function Login() {
                   minLength: {
                     value: 6,
                     message: "Password must be at least 6 characters"
-                  },
-                  pattern: {
-                    value: /^(?=.*[A-Za-z])(?=.*\d).{6,}$/,
-                    message: "Password must contain at least one letter and one number"
                   }
                 })}
               />
@@ -112,9 +92,10 @@ function Login() {
 
             <Button
               type="submit"
+              disabled={isSubmitting}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-lg transition duration-200 mt-8"
             >
-              Sign In
+              {isSubmitting ? "Signing In..." : "Sign In"}
             </Button>
           </form>
 
