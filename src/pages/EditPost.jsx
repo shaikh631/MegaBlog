@@ -1,24 +1,33 @@
-import React , {useEffect , useState}from 'react'
+import {useEffect , useState}from 'react'
 import { Container , PostForm } from '../components'
-import service from '../appwrite/config'
+import postsService from '../services/posts.js'
 import { useNavigate , useParams} from 'react-router-dom'
 
 function EditPost() {
     const[post , setpost] = useState(null)
+    const [error, setError] = useState("")
     const{slug} = useParams()
     const navigate = useNavigate()
 
     useEffect(() => {
         if(slug){
-            service.getPost(slug).then((post) => {
-                if(post) setpost(post)
-            })
+            postsService.getPostForEdit(slug)
+                .then(setpost)
+                .catch((requestError) => setError(requestError.message))
         }else{
             navigate('/')
         }
     } ,[slug , navigate])
 
-    return post ? (
+    if (error) {
+        return <p className="py-12 text-center text-red-600" role="alert">{error}</p>
+    }
+
+    if (!post) {
+        return <p className="py-12 text-center text-gray-600">Loading post...</p>
+    }
+
+    return (
         <div className="w-full bg-gray-50 min-h-screen py-12">
             <Container>
                 <div className="max-w-4xl mx-auto">
@@ -27,7 +36,7 @@ function EditPost() {
                 </div>
             </Container>
         </div>
-    ) : null
+    )
 }
 
 export default EditPost

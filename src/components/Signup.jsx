@@ -1,81 +1,31 @@
 
-import React,{useState} from 'react'
-import {Button, Input,  Logo} from "./index"
+import {useState} from 'react'
+import {Button, Input} from "./index"
 import { Link , useNavigate } from 'react-router-dom'
 import {login} from '../store/authSlice'
 import { useDispatch } from 'react-redux'
 import { useForm } from "react-hook-form";
-import authService from '../appwrite/auth'
+import authService from '../services/auth.js'
 
 
 function Signup() {
      const navigate = useNavigate()
     const [error, setError] = useState("")
     const dispatch = useDispatch()
-    const {register, handleSubmit, formState: { errors }} = useForm()
+    const {register, handleSubmit, formState: { errors, isSubmitting }} = useForm()
 
-    // const create = async(data) => {
-    //     setError("")
-    //     try {
-    //         const created = await authService.createAccount(data)
-    //         if (created) {
-    //             const currentUser = await authService.getCurrentUser()
-    //             if(currentUser) dispatch(authlogin(currentUser));
-    //             navigate("/")
-    //         }
-    //     } catch (error) {
-    //         setError(error.message)
-    //     }
-    // }
     const create = async (data) => {
         setError("")
         try {
-            console.log("Signup: Creating account...", data.email)
-            const created = await authService.createAccount(data)
-            if (created) {
-              console.log("Signup: Account created successfully.")
-
-              // createAccount may return a session (we log the user in there),
-              // or it may return the created user object. Handle both cases.
-              let session = null
-              if (created && (created.$id || created.userId)) {
-                // assume this is a session or session-like object
-                session = created
-              } else {
-                // fallback: create a session using the form credentials
-                session = await authService.login({ email: data.email, password: data.password })
-              }
-
-              if (session) {
-                console.log("Signup: Login session present. Checking active sessions...")
-                const currentUser = await authService.getCurrentUser()
-                if (currentUser) {
-                  console.log("Signup: Got current user. Dispatching login action...")
-                  dispatch(login(currentUser))
-                  navigate("/")
-                } else {
-                  setError("Session created but user data unavailable. Check Appwrite CORS: add http://localhost:* to Allowed Origins in Appwrite Console.")
-                }
-              } else {
-                setError("Account created but login failed. Check Appwrite project status and browser console.")
-              }
-            } else {
-              setError("Unable to create account. Check browser console for Appwrite errors.")
-            }
+            await authService.createAccount(data)
+            const session = await authService.login({ email: data.email, password: data.password })
+            dispatch(login({ userData: session.user }))
+            navigate("/")
         } catch (error) {
             console.error("Signup error:", error)
             setError(error?.message || String(error))
         }
     }
-
-    // const create  = async(data) =>{
-    //     const userdata = await authService.createAccount(data)
-    //     if(userdata){
-    //         const userdata = await authService.getCurrentUser();
-    //         if(userdata) dispatch(ogin(userdata))
-    //             navigate("/")
-    //     }
-    // }
 
   return (
     <div className="w-full mx-auto max-w-sm">
@@ -119,13 +69,31 @@ function Signup() {
 
           <div>
             <Input
+              label="Username"
+              placeholder="john-doe"
+              {...register("username", {
+                required: "Username is required",
+                minLength: { value: 3, message: "Username must be at least 3 characters" },
+                pattern: {
+                  value: /^[a-zA-Z0-9._-]+$/,
+                  message: "Use only letters, numbers, dots, underscores, and hyphens",
+                },
+              })}
+            />
+            {errors.username && (
+              <p className="text-red-500 text-xs mt-2">{errors.username.message}</p>
+            )}
+          </div>
+
+          <div>
+            <Input
               label="Email"
               placeholder="you@example.com"
               type="email"
               {...register("email", {
                 required: "Email is required",
                 validate: {
-                  matchPatern: (value) => /^\w+([\.\-]?\w+)*@\w+([\.\-]?\w+)*(\.\w{2,3})+$/.test(value) ||
+                  matchPatern: (value) => /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(value) ||
                   "Please enter a valid email address",
                 }
               })}
@@ -161,11 +129,28 @@ function Signup() {
             )}
           </div>
 
+          <div>
+            <Input
+              label="Profile Image"
+              type="file"
+              accept="image/png, image/jpeg, image/gif"
+              {...register("avatar", {
+                required: "A profile image is required",
+                validate: (files) =>
+                  !files[0] || files[0].size <= 5 * 1024 * 1024 || "Image must be 5 MB or smaller",
+              })}
+            />
+            {errors.avatar && (
+              <p className="text-red-500 text-xs mt-2">{errors.avatar.message}</p>
+            )}
+          </div>
+
           <Button 
             type="submit" 
+            disabled={isSubmitting}
             className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2.5 px-4 rounded-lg transition duration-200 mt-8"
           >
-            Create Account
+            {isSubmitting ? "Creating Account..." : "Create Account"}
           </Button>
         </form>
 
