@@ -1,16 +1,48 @@
-# React + Vite
+# MegaBlog Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React frontend built with Vite.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js and npm
+- A running MegaBlog backend API
 
-## React Compiler
+## Local development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Install dependencies:
 
-## Expanding the ESLint configuration
+```bash
+npm install
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Create a `.env.local` file in this directory and set the API base URL:
+
+```env
+VITE_API_BASE_URL=http://localhost:8000/api/v1
+```
+
+The value must be the backend API origin followed by `/api/v1`. Do not add a trailing slash.
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+## Deploying to Vercel
+
+Vite embeds `VITE_` environment variables at build time. In the Vercel project, open **Settings → Environment Variables** and add:
+
+- **Name:** `VITE_API_BASE_URL`
+- **Value:** `https://vynzo.onrender.com/api/v1`
+- **Environments:** select every environment where the frontend should run (Production, Preview, and/or Development)
+
+Do not use `localhost` or the frontend's Vercel URL. Save the variable and redeploy so Vite builds the app with it.
+
+In the Render backend service, set `CORS_ORIGIN` to `https://mega-blog-ten-gamma.vercel.app` (no trailing slash), then redeploy/restart the service. Browser authentication requests use cookies and credentials.
+
+## Build
+
+```bash
+npm run build
+```
