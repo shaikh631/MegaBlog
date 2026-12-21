@@ -7,6 +7,7 @@ function toFrontendPost(post) {
         Title: post.title,
         Context: post.content,
         FeaturedImage: post.featuredImage,
+        videoUrl: post.videoUrl,
         UserId: post.owner?._id ?? post.owner,
         UserName: post.owner?.fullName ?? "Unknown Author",
         $createdAt: post.createdAt,
@@ -77,6 +78,20 @@ class PostsService {
 
     getFilePreview(imageUrl) {
         return imageUrl;
+    }
+
+    getVideoPreview(videoUrl) {
+        if (!videoUrl) return "";
+
+        const uploadMarker = "/video/upload/";
+        if (videoUrl.includes(uploadMarker)) {
+            return videoUrl.replace(
+                uploadMarker,
+                `${uploadMarker}c_fill,w_400,h_300,q_auto,f_jpg,so_0/`
+            );
+        }
+
+        return videoUrl;
     }
 }
 
