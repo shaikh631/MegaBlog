@@ -1,4 +1,7 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "");
+const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "");
+const API_BASE_URL = configuredApiBase && /\/api\/v1$/i.test(configuredApiBase)
+    ? configuredApiBase
+    : configuredApiBase && `${configuredApiBase}/api/v1`;
 
 export class ApiClientError extends Error {
     constructor(message, status) {
