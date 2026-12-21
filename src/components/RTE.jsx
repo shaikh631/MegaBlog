@@ -12,7 +12,8 @@ export default function RTE({name , control , label , defaultValue= "", rules}) 
             rules={rules}
             render={({ field }) => (
                 <Editor
-                apiKey='dijnrasjakjeuntsrb3ezjpzsng524jueuiavfnb7ba9jb1x'
+                    tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    licenseKey="gpl"
                     initialValue={defaultValue}
                     init={{
                         height: 500,
