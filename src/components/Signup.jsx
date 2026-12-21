@@ -134,11 +134,7 @@ function Signup() {
               label="Profile Image"
               type="file"
               accept="image/png, image/jpeg, image/gif"
-              {...register("avatar", {
-                required: "A profile image is required",
-                validate: (files) =>
-                  !files[0] || files[0].size <= 5 * 1024 * 1024 || "Image must be 5 MB or smaller",
-              })}
+              {...register("avatar", { required: "A profile image is required" })}
             />
             {errors.avatar && (
               <p className="text-red-500 text-xs mt-2">{errors.avatar.message}</p>

@@ -128,13 +128,10 @@ export default function PostForm({ post }) {
                                 type="file"
                                 className="mb-0"
                                 accept="image/png, image/jpg, image/jpeg, image/gif"
-                                {...register("image", {
-                                    validate: (files) =>
-                                        !files?.[0] || files[0].size <= 5 * 1024 * 1024 || "Image must be 5 MB or smaller",
-                                })}
+                                {...register("image")}
                             />
                             {errors.image && <p className="mt-2 text-sm text-red-600">{errors.image.message}</p>}
-                            <p className="text-xs text-gray-500 mt-2">JPG, PNG or GIF (max 5 MB)</p>
+                            <p className="text-xs text-gray-500 mt-2">JPG, PNG or GIF</p>
                         </div>
 
                         <div className="mb-6">
@@ -143,13 +140,10 @@ export default function PostForm({ post }) {
                                 type="file"
                                 accept="video/*"
                                 className="mb-0"
-                                {...register("video", {
-                                    validate: (files) =>
-                                        !files?.[0] || files[0].size <= 100 * 1024 * 1024 || "Video must be 100 MB or smaller",
-                                })}
+                                {...register("video")}
                             />
                             {errors.video && <p className="mt-2 text-sm text-red-600">{errors.video.message}</p>}
-                            <p className="text-xs text-gray-500 mt-2">Optional video (max 100 MB)</p>
+                            <p className="text-xs text-gray-500 mt-2">Optional video</p>
                         </div>
 
                         {post?.FeaturedImage && (
