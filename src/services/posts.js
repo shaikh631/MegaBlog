@@ -1,18 +1,5 @@
 import { apiRequest } from "./api.js";
-
-function toFrontendPost(post) {
-    return {
-        ...post,
-        $id: post.slug,
-        Title: post.title,
-        Context: post.content,
-        FeaturedImage: post.featuredImage,
-        videoUrl: post.videoUrl,
-        UserId: post.owner?._id ?? post.owner,
-        UserName: post.owner?.fullName ?? "Unknown Author",
-        $createdAt: post.createdAt,
-    };
-}
+import { toFrontendPost } from "./postNormalization.js";
 
 function toFormData({ title, slug, content, status, image, video, removeImage, removeVideo }) {
     const formData = new FormData();
@@ -35,15 +22,26 @@ function toFormData({ title, slug, content, status, image, video, removeImage, r
     return formData;
 }
 
-class PostsService {
-    async getPosts() {
-        const posts = await apiRequest("/posts");
-        return posts.map(toFrontendPost);
+function toPostPage(result) {
+    if (Array.isArray(result)) {
+        return { items: result.map(toFrontendPost), pagination: null };
     }
 
-    async getMyPosts() {
-        const posts = await apiRequest("/posts/mine");
-        return posts.map(toFrontendPost);
+    return {
+        ...result,
+        items: (result.items ?? []).map(toFrontendPost),
+    };
+}
+
+class PostsService {
+    async getPosts(page = 1, limit = 12) {
+        const result = await apiRequest(`/posts?page=${page}&limit=${limit}`);
+        return toPostPage(result);
+    }
+
+    async getMyPosts(page = 1, limit = 12) {
+        const result = await apiRequest(`/posts/mine?page=${page}&limit=${limit}`);
+        return toPostPage(result);
     }
 
     async getPost(slug) {
@@ -74,6 +72,36 @@ class PostsService {
 
     async deletePost(slug) {
         return apiRequest(`/posts/${encodeURIComponent(slug)}`, { method: "DELETE" });
+    }
+
+    async likePost(slug) {
+        return apiRequest(`/posts/${encodeURIComponent(slug)}/like`, { method: "PUT" });
+    }
+
+    async unlikePost(slug) {
+        return apiRequest(`/posts/${encodeURIComponent(slug)}/like`, { method: "DELETE" });
+    }
+
+    async getComments(slug, page = 1, limit = 20) {
+        return apiRequest(`/posts/${encodeURIComponent(slug)}/comments?page=${page}&limit=${limit}`);
+    }
+
+    async createComment(slug, content) {
+        return apiRequest(`/posts/${encodeURIComponent(slug)}/comments`, {
+            method: "POST",
+            body: { content },
+        });
+    }
+
+    async updateComment(commentId, content) {
+        return apiRequest(`/posts/comments/${encodeURIComponent(commentId)}`, {
+            method: "PATCH",
+            body: { content },
+        });
+    }
+
+    async deleteComment(commentId) {
+        return apiRequest(`/posts/comments/${encodeURIComponent(commentId)}`, { method: "DELETE" });
     }
 
     getFilePreview(imageUrl) {

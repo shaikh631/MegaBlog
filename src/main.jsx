@@ -1,5 +1,3 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
 import './index.css'
 import { Provider } from 'react-redux'
 import store from './store/store.js'
@@ -18,6 +16,9 @@ import React from 'react'
 import Post from "./pages/Post";
 
 import AllPosts from "./pages/AllPosts";
+import Profile from "./pages/Profile";
+import FollowList from "./pages/FollowList";
+import UserSearch from "./pages/UserSearch";
 
 const router = createBrowserRouter([
   {
@@ -74,6 +75,22 @@ const router = createBrowserRouter([
         {
             path: "/post/:slug",
             element: <Post />,
+        },
+        {
+            path: "/user/:username",
+            element: <Profile />,
+        },
+        {
+            path: "/user/:username/followers",
+            element: <FollowList type="followers" />,
+        },
+        {
+            path: "/user/:username/following",
+            element: <FollowList type="following" />,
+        },
+        {
+            path: "/search",
+            element: <UserSearch />,
         },
     ],
 },

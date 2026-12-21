@@ -1,47 +1,59 @@
-import {useState, useEffect} from 'react'
-import { Container , PostCard } from '../components'
-import postsService from "../services/posts.js"
+import { useEffect, useState } from "react";
+import { Container, PostCard } from "../components";
+import Pagination from "../components/Pagination.jsx";
+import postsService from "../services/posts.js";
 
 function AllPosts() {
-  const [posts, setPosts] = useState(null)
-  const [error, setError] = useState("")
+    const [postPage, setPostPage] = useState(null);
+    const [page, setPage] = useState(1);
+    const [loadError, setLoadError] = useState(null);
 
-  useEffect(() => {
-    postsService.getMyPosts()
-      .then(setPosts)
-      .catch((requestError) => {
-        setError(requestError.message)
-        setPosts([])
-      })
-  }, [])
+    useEffect(() => {
+        let isCurrent = true;
+        postsService.getMyPosts(page)
+            .then((result) => {
+                if (isCurrent) {
+                    setPostPage(result);
+                    setLoadError(null);
+                }
+            })
+            .catch((requestError) => {
+                if (isCurrent) setLoadError({ page, message: requestError.message });
+            });
 
-  if (posts === null) {
-    return <p className="py-12 text-center text-gray-600">Loading posts...</p>
-  }
+        return () => {
+            isCurrent = false;
+        };
+    }, [page]);
 
-  return (
-    <div className='w-full py-12 bg-gradient-to-b from-gray-50 to-gray-100 min-h-screen'>
-        <Container>
-            <div className='mb-8'>
-                <h1 className='text-4xl font-bold text-gray-900 mb-2'>All Posts</h1>
-                <p className='text-gray-600'>Manage your published stories and drafts</p>
-            </div>
-            {error && <p className="mb-6 text-red-600" role="alert">{error}</p>}
-            <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-                {posts.map((post) => (
-                    <div key={post.$id}>
-                        <PostCard {...post} />
-                    </div>
-                ))}
-            </div>
-            {posts.length === 0 && (
-                <div className='text-center py-12'>
-                    <p className='text-gray-500 text-lg'>No posts found. Check back soon!</p>
+    const error = loadError?.page === page ? loadError.message : "";
+    const loading = !postPage || postPage.pagination?.page !== page;
+
+    return (
+        <div className="min-h-screen w-full bg-gradient-to-b from-gray-50 to-gray-100 py-12">
+            <Container>
+                <div className="mb-8">
+                    <h1 className="mb-2 text-4xl font-bold text-gray-900">All Posts</h1>
+                    <p className="text-gray-600">Manage your published stories and drafts</p>
                 </div>
-            )}
+                {error && <p className="mb-6 text-red-600" role="alert">{error}</p>}
+                {loading && !error ? (
+                    <p className="py-12 text-center text-gray-600">Loading posts...</p>
+                ) : (postPage?.items.length ?? 0) === 0 ? (
+                    <div className="py-12 text-center">
+                        <p className="text-lg text-gray-500">No posts found. Check back soon!</p>
+                    </div>
+                ) : (
+                    <>
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                            {postPage.items.map((post) => <PostCard key={post.$id} {...post} />)}
+                        </div>
+                        <Pagination pagination={postPage.pagination} onPageChange={setPage} />
+                    </>
+                )}
             </Container>
-    </div>
-  )
+        </div>
+    );
 }
 
-export default AllPosts
+export default AllPosts;
