@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import './App.css'
 import authService from "./services/auth.js"
-import {login, logout} from "./store/authSlice"
+import {authCheckFailed, login, logout} from "./store/authSlice"
 import { Footer, Header } from './components'
 import { Outlet } from 'react-router-dom'
 
@@ -26,6 +26,7 @@ function App() {
     .catch((error) => {
       console.error("Unable to restore the current session:", error)
       setAuthError(error.message)
+      dispatch(authCheckFailed())
     })
     .finally(() => setLoading(false))
     return () => window.removeEventListener("auth:session-expired", handleExpiredSession)
