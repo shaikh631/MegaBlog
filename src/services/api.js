@@ -3,6 +3,8 @@ const API_BASE_URL = configuredApiBase && /\/api\/v1$/i.test(configuredApiBase)
     ? configuredApiBase
     : configuredApiBase && `${configuredApiBase}/api/v1`;
 
+let refreshRequest;
+
 export class ApiClientError extends Error {
     constructor(message, status) {
         super(message);
@@ -20,6 +22,17 @@ async function sendRequest(path, options) {
         ...options,
         credentials: "include",
     });
+}
+
+function refreshAccessToken() {
+    if (!refreshRequest) {
+        refreshRequest = sendRequest("/users/refresh-token", { method: "POST" })
+            .finally(() => {
+                refreshRequest = null;
+            });
+    }
+
+    return refreshRequest.then((response) => response.clone());
 }
 
 async function readResponse(response) {
@@ -50,7 +63,7 @@ export async function apiRequest(path, { method = "GET", body } = {}) {
         !["/users/login", "/users/register", "/users/refresh-token"].includes(path);
 
     if (canRefresh) {
-        const refreshResponse = await sendRequest("/users/refresh-token", { method: "POST" });
+        const refreshResponse = await refreshAccessToken();
         if (refreshResponse.ok) {
             response = await sendRequest(path, options);
         } else if (refreshResponse.status === 401) {
