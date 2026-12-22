@@ -26,7 +26,6 @@ function App() {
     .catch((error) => {
       console.error("Unable to restore the current session:", error)
       setAuthError(error.message)
-      dispatch(logout())
     })
     .finally(() => setLoading(false))
     return () => window.removeEventListener("auth:session-expired", handleExpiredSession)

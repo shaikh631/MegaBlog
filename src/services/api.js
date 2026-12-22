@@ -53,8 +53,10 @@ export async function apiRequest(path, { method = "GET", body } = {}) {
         const refreshResponse = await sendRequest("/users/refresh-token", { method: "POST" });
         if (refreshResponse.ok) {
             response = await sendRequest(path, options);
-        } else {
+        } else if (refreshResponse.status === 401) {
             window.dispatchEvent(new Event("auth:session-expired"));
+        } else {
+            return readResponse(refreshResponse);
         }
     }
 

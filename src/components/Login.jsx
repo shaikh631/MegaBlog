@@ -1,123 +1,73 @@
-import {useState} from 'react'
-import {Button, Input} from "./index"
-import { Link , useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Button, Input } from "./index"
+import Logo from './Logo'
+import { Link, useNavigate } from 'react-router-dom'
 import { login as authlogin } from '../store/authSlice'
 import { useDispatch } from 'react-redux'
-import { useForm } from "react-hook-form";
+import { useForm } from "react-hook-form"
 import authService from '../services/auth.js'
 
+const FIELD = "!rounded-2xl !border-neutral-300 focus:!ring-2 focus:!ring-black"
 
 function Login() {
-    const navigate = useNavigate() ;
-    const dispatch = useDispatch();
-    const {register, handleSubmit, formState: { errors, isSubmitting }} = useForm() ;
-    const [error , seterror] = useState("");
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm()
+  const [error, setError] = useState("")
 
-    const login = async (data) => {
-        seterror("");
-        try {
-            const session = await authService.login(data)
-            dispatch(authlogin({ userData: session.user }))
-            navigate("/")
-        } catch (error) {
-            console.error("Login error:", error)
-            seterror(error?.message || String(error))
-        }
+  const login = async (data) => {
+    setError("")
+    try {
+      const session = await authService.login(data)
+      dispatch(authlogin({ userData: session.user }))
+      navigate("/")
+    } catch (error) {
+      console.error("Login error:", error)
+      setError(error?.message || String(error))
     }
+  }
+
+  const problem = (name) => errors[name] && <p className="mt-1 text-xs text-red-600">{errors[name].message}</p>
 
   return (
-    <div className='w-full mx-auto max-w-sm'>
-        <div className={`bg-white rounded-2xl shadow-xl p-8`}>
-          <div className="mb-8 flex flex-col items-center">
-            {/* <div className="w-16 h-16 mb-3">
-                {/* {logo} */}
-              {/* <Logo width="100%" height="100%" /> */}
-            {/* </div> */} 
-            <h1 className="text-2xl font-bold text-blue-600">MegaBlog</h1>
-            <p className="text-xs text-gray-500 mt-1">Share your stories with the world</p>
-          </div>
-
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-extrabold text-gray-900 mb-2">Welcome Back</h2>
-            <p className="text-sm text-gray-600">Sign in to your account to continue</p>
-          </div>
-
-          {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
-              <span className="text-red-600 font-bold text-lg mt-0.5">⚠️</span>
-              <p className="text-red-700 text-sm">{error}</p>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit(login)} className='space-y-6'>
-            <div>
-              <Input 
-                label='Email'
-                placeholder='you@example.com'
-                type='email'
-                {...register('email', {
-                  required: "Email is required", 
-                  validate: {
-                    matchPatern: (value) => /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(value) ||
-                    "Please enter a valid email address",
-                  }
-                })}
-              />
-              {errors.email && (
-                <p className="text-red-500 text-xs mt-2 flex items-center gap-1">
-                  <span>✕</span> {errors.email.message}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <Input
-                label="Password"
-                type="password"
-                placeholder="••••••••"
-                {...register("password", {
-                  required: "Password is required",
-                  minLength: {
-                    value: 6,
-                    message: "Password must be at least 6 characters"
-                  }
-                })}
-              />
-              {errors.password && (
-                <p className="text-red-500 text-xs mt-2 flex items-center gap-1">
-                  <span>✕</span> {errors.password.message}
-                </p>
-              )}
-            </div>
-
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-lg transition duration-200 mt-8"
-            >
-              {isSubmitting ? "Signing In..." : "Sign In"}
-            </Button>
-          </form>
-
-          <div className="relative mt-8 mb-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200"></div>
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Or</span>
-            </div>
-          </div>
-
-          <p className="text-center text-gray-600 text-sm">
-            Don&apos;t have an account?&nbsp;
-            <Link
-              to="/signup"
-              className="font-semibold text-blue-600 hover:text-blue-700 transition duration-200"
-            >
-              Create one
-            </Link>
-          </p>
+    <div className="mx-auto w-full max-w-md px-3 py-8">
+      <div className="rounded-3xl bg-white p-6 shadow-xl ring-1 ring-black/5 sm:p-8">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <Logo width="140px" />
+          <h1 className="mt-4 text-2xl font-bold text-neutral-900">Welcome back</h1>
+          <p className="mt-1 text-sm text-neutral-600">Sign in to your Vynzo account</p>
         </div>
+
+        {error && <p className="mb-4 rounded-2xl bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
+
+        <form onSubmit={handleSubmit(login)} className="space-y-4">
+          <div>
+            <Input label="Email" type="email" placeholder="you@example.com" className={FIELD} {...register("email", {
+              required: "Email is required",
+              validate: {
+                matchPatern: (value) => /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(value) || "Please enter a valid email address",
+              },
+            })} />
+            {problem("email")}
+          </div>
+
+          <div>
+            <Input label="Password" type="password" placeholder="Your password" className={FIELD} {...register("password", {
+              required: "Password is required",
+              minLength: { value: 6, message: "Password must be at least 6 characters" },
+            })} />
+            {problem("password")}
+          </div>
+
+          <Button type="submit" disabled={isSubmitting} bgColor="bg-black hover:bg-neutral-800" className="!mt-6 w-full !rounded-full py-3 font-semibold text-white disabled:opacity-50">
+            {isSubmitting ? "Signing in..." : "Sign in"}
+          </Button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-neutral-600">
+          Don’t have an account? <Link to="/signup" className="font-semibold text-black underline">Create one</Link>
+        </p>
+      </div>
     </div>
   )
 }
