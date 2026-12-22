@@ -1,14 +1,13 @@
-import React from 'react'
-import { Container , PostForm } from '../components'
+import { Container, PostForm } from '../components'
 
 function AddPost() {
   return (
-    <div className='w-full min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 py-12'>
-        <Container>
-            <div className='max-w-6xl'>
-                <PostForm />
-            </div>
-        </Container>
+    <div className='min-h-screen w-full bg-neutral-100 px-3 py-8 sm:py-12'>
+      <Container>
+        <div className='mx-auto max-w-5xl'>
+          <PostForm />
+        </div>
+      </Container>
     </div>
   )
 }

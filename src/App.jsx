@@ -31,23 +31,21 @@ function App() {
     .finally(() => setLoading(false))
     return () => window.removeEventListener("auth:session-expired", handleExpiredSession)
   }, [dispatch])
-  
+
   return !loading ? (
-    <div className='min-h-screen flex flex-wrap content-between bg-auto'>
-      <div className='w-full block'>
-        <Header />
-        {authError && (
-          <p className="bg-red-50 px-4 py-2 text-center text-sm text-red-700" role="alert">
-            Unable to verify your session: {authError}
-          </p>
-        )}
-        <main>
+    <div className='min-h-screen w-full bg-white pb-16 md:pb-0 md:pl-20'>
+      <Header />
+      {authError && (
+        <p className="bg-red-50 px-4 py-2 text-center text-sm text-red-700" role="alert">
+          Unable to verify your session: {authError}
+        </p>
+      )}
+      <main>
         <Outlet />
-        </main>
-        <Footer />
-      </div>
+      </main>
+      <Footer />
     </div>
   ) : null
 }
 
-export default App
+export default App;

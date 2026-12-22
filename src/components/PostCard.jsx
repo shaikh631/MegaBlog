@@ -1,68 +1,79 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import postsService from "../services/posts.js";
 
-function PostCard({
-    $id,
-    Title,
-    FeaturedImage,
-    videoUrl,
-    UserName = "Unknown Author",
-    owner,
-    likesCount = 0,
-    commentsCount = 0,
-    views = 0,
-}) {
+function PostCard({ $id, Title, FeaturedImage, videoUrl, UserName = "Unknown Author", owner, likedByViewer, likesCount = 0 }) {
     const [imageError, setImageError] = useState(false);
-    const placeholderImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect fill='%23ddd' width='400' height='300'/%3E%3Ctext x='50%25' y='50%25' font-size='24' fill='%23999' text-anchor='middle' dy='.3em'%3ENo Image%3C/text%3E%3C/svg%3E";
-    const mediaSrc = FeaturedImage
-        ? postsService.getFilePreview(FeaturedImage)
-        : postsService.getVideoPreview(videoUrl);
+    const [like, setLike] = useState({ liked: Boolean(likedByViewer), count: likesCount });
+    const [liking, setLiking] = useState(false);
+    const userData = useSelector((state) => state.auth.userData);
+    const navigate = useNavigate();
+    const mediaSrc = FeaturedImage ? postsService.getFilePreview(FeaturedImage) : postsService.getVideoPreview(videoUrl);
+    const name = owner?.fullName || UserName;
+
+    const toggleLike = async () => {
+        if (!userData) return navigate("/login");
+        setLiking(true);
+        try {
+            const result = like.liked ? await postsService.unlikePost($id) : await postsService.likePost($id);
+            setLike((current) => ({
+                liked: result.likedByViewer ?? !current.liked,
+                count: result.likesCount ?? current.count,
+            }));
+        } catch (error) {
+            console.error("Unable to update like:", error);
+        } finally {
+            setLiking(false);
+        }
+    };
+
+    const author = (
+        <>
+            {owner?.avatar ? (
+                <img src={owner.avatar} alt="" className="h-6 w-6 rounded-full object-cover" />
+            ) : (
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-neutral-200 font-semibold uppercase">{name[0]}</span>
+            )}
+            <span className="truncate">{name}</span>
+        </>
+    );
 
     return (
-        <article className="overflow-hidden rounded-xl bg-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-            <Link to={`/post/${$id}`} className="relative block h-52 overflow-hidden bg-gray-200">
-                {mediaSrc ? (
-                    <img
-                        src={imageError ? placeholderImg : mediaSrc}
-                        alt={Title}
-                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-                        onError={() => setImageError(true)}
-                    />
-                ) : (
-                    <div className="flex h-full items-center justify-center text-sm text-gray-500">No media</div>
-                )}
-                {videoUrl && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/10" aria-label="Video post">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/70 text-white">
-                            <svg className="ml-1 h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M8 5v14l11-7z" />
-                            </svg>
-                        </span>
-                    </span>
-                )}
-            </Link>
-            <div className="p-4">
-                <div className="mb-3 flex items-center gap-2">
-                    {owner?.username ? (
-                        <Link to={`/user/${owner.username}`} className="flex min-w-0 items-center gap-2">
-                            <img src={owner.avatar} alt="" className="h-8 w-8 rounded-full bg-gray-200 object-cover" />
-                            <span className="truncate text-sm font-medium text-gray-700 hover:text-blue-600">
-                                {owner.fullName || UserName}
-                            </span>
-                        </Link>
+        <article className="mb-5 break-inside-avoid">
+            <div className="group relative">
+                <Link to={`/post/${$id}`} className="relative block overflow-hidden rounded-2xl bg-neutral-100">
+                    {mediaSrc && !imageError ? (
+                        <img src={mediaSrc} alt={Title} loading="lazy" onError={() => setImageError(true)} className="h-auto w-full" />
                     ) : (
-                        <span className="text-sm font-medium text-gray-700">{UserName}</span>
+                        <span className="flex h-48 items-center justify-center p-4 text-center font-semibold">{Title}</span>
                     )}
-                </div>
-                <Link to={`/post/${$id}`} className="block">
-                    <h2 className="line-clamp-2 text-lg font-bold text-gray-900 hover:text-blue-600">{Title}</h2>
+                    <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
+                    {videoUrl && !FeaturedImage && (
+                        <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2 py-1 text-xs font-semibold text-white">▶ Video</span>
+                    )}
                 </Link>
-                <div className="mt-3 flex items-center gap-3 text-xs text-gray-500">
-                    <span aria-label={`${likesCount} likes`}>♥ {likesCount}</span>
-                    <span aria-label={`${commentsCount} comments`}>◌ {commentsCount}</span>
-                    <span aria-label={`${views} views`}>◉ {views}</span>
-                </div>
+                <button
+                    type="button"
+                    onClick={toggleLike}
+                    disabled={liking}
+                    aria-pressed={like.liked}
+                    aria-label={like.liked ? "Unlike" : "Like"}
+                    className={`absolute right-3 top-3 rounded-full px-3 py-2 text-sm font-semibold transition focus:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0 ${
+                        like.liked ? "bg-black text-white" : "bg-white text-black"
+                    }`}
+                >
+                    {like.liked ? "♥" : "♡"} {like.count}
+                </button>
+            </div>
+
+            <div className="px-1 pt-2">
+                <Link to={`/post/${$id}`} className="line-clamp-2 text-sm font-semibold">{Title}</Link>
+                {owner?.username ? (
+                    <Link to={`/user/${owner.username}`} className="mt-1 flex items-center gap-2 text-xs text-neutral-600">{author}</Link>
+                ) : (
+                    <div className="mt-1 flex items-center gap-2 text-xs text-neutral-600">{author}</div>
+                )}
             </div>
         </article>
     );
