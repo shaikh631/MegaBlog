@@ -8,6 +8,7 @@ const ICONS = {
   'All posts': 'M3 3h8v18H3zM13 3h8v8h-8zM13 13h8v8h-8z',
   'Add post': 'M4 4h16v16H4zM12 8v8M8 12h8',
   Profile: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
+  Settings: 'M12 8a4 4 0 100 8 4 4 0 000-8zM19.4 15a1.7 1.7 0 00.34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 00-1.78.5l-.06.06h-3.4l-.06-.07a1.7 1.7 0 00-1.78-.49l-.08.02-1.7-2.94.06-.06A1.7 1.7 0 009.56 15l-.02-.08v-3.4l.07-.06a1.7 1.7 0 00.49-1.78l-.02-.08 2.94-1.7.06.06a1.7 1.7 0 001.88.34l.08-.02h3.4l.06.07a1.7 1.7 0 001.78.49l.08-.02 1.7 2.94-.06.06A1.7 1.7 0 0021.76 15l.02.08v3.4l-.07.06',
 }
 
 function Header() {
@@ -29,6 +30,7 @@ function Header() {
     { name: 'All posts', to: '/all-posts', active: authStatus },
     { name: 'Add post', to: '/add-post', active: authStatus },
     { name: 'Profile', to: profile, active: Boolean(authStatus && profile) },
+    { name: 'Settings', to: '/settings', active: authStatus },
   ].filter((item) => item.active)
 
   return (
@@ -76,6 +78,7 @@ function Header() {
             </summary>
             <ul className='absolute right-0 mt-2 w-44 rounded-2xl bg-white p-2 text-sm shadow-lg ring-1 ring-black/10'>
               {profile && <li><Link to={profile} className='block rounded-lg px-3 py-2 hover:bg-neutral-100'>Your profile</Link></li>}
+              <li><Link to='/settings' className='block rounded-lg px-3 py-2 hover:bg-neutral-100'>Account settings</Link></li>
               <li className='[&_button]:!w-full [&_button]:!rounded-lg [&_button]:!bg-[#000000] [&_button]:!text-white'><LogoutBtn /></li>
             </ul>
           </details>

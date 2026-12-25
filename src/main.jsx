@@ -19,6 +19,7 @@ import AllPosts from "./pages/AllPosts";
 import Profile from "./pages/Profile";
 import FollowList from "./pages/FollowList";
 import UserSearch from "./pages/UserSearch";
+import Settings from "./pages/Settings";
 
 const router = createBrowserRouter([
   {
@@ -91,6 +92,14 @@ const router = createBrowserRouter([
         {
             path: "/search",
             element: <UserSearch />,
+        },
+        {
+            path: "/settings",
+            element: (
+                <AuthLayout authentication>
+                    <Settings />
+                </AuthLayout>
+            ),
         },
     ],
 },

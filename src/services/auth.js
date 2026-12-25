@@ -33,6 +33,24 @@ class AuthService {
     async logout() {
         return apiRequest("/users/logout", { method: "POST" });
     }
+
+    async updateEmail(email) {
+        return apiRequest("/users/update-account", {
+            method: "PATCH",
+            body: { email: email.trim().toLowerCase() },
+        });
+    }
+
+    async changePassword({ currentPassword, newPassword, confirmPassword }) {
+        return apiRequest("/users/change-password", {
+            method: "POST",
+            body: {
+                OldPassword: currentPassword,
+                NewPassword: newPassword,
+                ConfirmPassword: confirmPassword,
+            },
+        });
+    }
 }
 
 const authService = new AuthService();
