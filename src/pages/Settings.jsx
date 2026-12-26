@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { Container } from "../components";
 import authService from "../services/auth.js";
-import { login } from "../store/authSlice.js";
+import { login, logout } from "../store/authSlice.js";
 
 function Settings() {
     const dispatch = useDispatch();
+    const navigate = useNavigate();
     const userData = useSelector((state) => state.auth.userData);
     const [email, setEmail] = useState(userData?.email || "");
     const [currentPassword, setCurrentPassword] = useState("");
@@ -13,6 +15,10 @@ function Settings() {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [saving, setSaving] = useState("");
     const [feedback, setFeedback] = useState({ type: "", message: "" });
+    const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+    const [confirmedDeletion, setConfirmedDeletion] = useState(false);
+    const [deletingAccount, setDeletingAccount] = useState(false);
+    const [deleteError, setDeleteError] = useState("");
 
     const saveEmail = async (event) => {
         event.preventDefault();
@@ -51,6 +57,23 @@ function Settings() {
             setFeedback({ type: "error", message: error.message });
         } finally {
             setSaving("");
+        }
+    };
+
+    const deleteAccount = async () => {
+        setDeletingAccount(true);
+        setDeleteError("");
+        try {
+            await authService.deleteAccount();
+            dispatch(logout());
+            navigate("/login", {
+                replace: true,
+                state: { notice: "Your account has been permanently deleted." },
+            });
+        } catch (error) {
+            setDeleteError(error.message);
+        } finally {
+            setDeletingAccount(false);
         }
     };
 
@@ -154,7 +177,70 @@ function Settings() {
                         </button>
                     </form>
                 </section>
+                <section className="mt-6 rounded-2xl border border-red-200 bg-white p-5 shadow-sm sm:p-7">
+                    <h2 className="text-lg font-semibold text-neutral-900">Delete account</h2>
+                    <p className="mt-1 text-sm text-neutral-600">
+                        Permanently delete your account and sign out of this device.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setDeleteError("");
+                            setConfirmedDeletion(false);
+                            setShowDeleteDialog(true);
+                        }}
+                        className="mt-4 rounded-full border border-red-300 px-5 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50"
+                    >
+                        Delete account
+                    </button>
+                </section>
             </div>
+            {showDeleteDialog && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+                    <section
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="delete-account-title"
+                        aria-describedby="delete-account-description"
+                        className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
+                    >
+                        <h2 id="delete-account-title" className="text-xl font-bold text-neutral-900">
+                            Permanently delete your account?
+                        </h2>
+                        <p id="delete-account-description" className="mt-3 text-sm leading-6 text-neutral-600">
+                            This action is permanent. You will lose access to your account and this action cannot be undone.
+                        </p>
+                        {deleteError && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{deleteError}</p>}
+                        <label className="mt-5 flex items-start gap-3 text-sm text-neutral-700">
+                            <input
+                                type="checkbox"
+                                checked={confirmedDeletion}
+                                onChange={(event) => setConfirmedDeletion(event.target.checked)}
+                                className="mt-1 h-4 w-4 accent-red-600"
+                            />
+                            <span>I understand that my account will be permanently deleted.</span>
+                        </label>
+                        <div className="mt-7 flex flex-col-reverse justify-end gap-3 sm:flex-row">
+                            <button
+                                type="button"
+                                onClick={() => setShowDeleteDialog(false)}
+                                disabled={deletingAccount}
+                                className="rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={deleteAccount}
+                                disabled={!confirmedDeletion || deletingAccount}
+                                className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {deletingAccount ? "Deleting..." : "Permanently delete"}
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            )}
         </Container>
     );
 }

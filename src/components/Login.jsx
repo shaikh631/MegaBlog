@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, Input } from "./index"
 import Logo from './Logo'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { login as authlogin } from '../store/authSlice'
 import { useDispatch } from 'react-redux'
 import { useForm } from "react-hook-form"
@@ -11,6 +11,7 @@ const FIELD = "!rounded-2xl !border-neutral-300 focus:!ring-2 focus:!ring-black"
 
 function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
   const dispatch = useDispatch()
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm()
   const [error, setError] = useState("")
@@ -39,6 +40,7 @@ function Login() {
         </div>
 
         {error && <p className="mb-4 rounded-2xl bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
+        {location.state?.notice && <p className="mb-4 rounded-2xl bg-green-50 p-3 text-sm text-green-700" role="status">{location.state.notice}</p>}
 
         <form onSubmit={handleSubmit(login)} className="space-y-4">
           <div>

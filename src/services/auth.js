@@ -51,6 +51,10 @@ class AuthService {
             },
         });
     }
+
+    async deleteAccount() {
+        return apiRequest("/users/delete-account", { method: "DELETE" });
+    }
 }
 
 const authService = new AuthService();

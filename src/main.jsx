@@ -3,7 +3,7 @@ import { Provider } from 'react-redux'
 import store from './store/store.js'
 import App from './App.jsx'
 import ReactDOM from 'react-dom/client'
-import { RouterProvider, createBrowserRouter } from 'react-router-dom'
+import { Navigate, RouterProvider, createBrowserRouter } from 'react-router-dom'
 import Home from './pages/Home.jsx'
 import { AuthLayout } from './components/index.js'
 
@@ -20,6 +20,13 @@ import Profile from "./pages/Profile";
 import FollowList from "./pages/FollowList";
 import UserSearch from "./pages/UserSearch";
 import Settings from "./pages/Settings";
+import VideoBrowse from "./pages/VideoBrowse.jsx";
+import WatchHistory from "./pages/WatchHistory.jsx";
+import Playlists from "./pages/Playlists.jsx";
+import VideoWatch from "./pages/VideoWatch.jsx";
+import VideoUpload from "./pages/VideoUpload.jsx";
+import MyVideos from "./pages/MyVideos.jsx";
+import VideoExperienceLayout from "./components/VideoExperienceLayout.jsx";
 
 const router = createBrowserRouter([
   {
@@ -100,6 +107,33 @@ const router = createBrowserRouter([
                     <Settings />
                 </AuthLayout>
             ),
+        },
+        {
+            path: "/videos",
+            element: (
+                <AuthLayout authentication>
+                    <VideoExperienceLayout />
+                </AuthLayout>
+            ),
+            children: [
+                { index: true, element: <VideoBrowse mode="home" /> },
+                { path: "explore", element: <VideoBrowse mode="explore" /> },
+                { path: "watch-history", element: <WatchHistory /> },
+                { path: "playlists", element: <Playlists /> },
+                { path: "playlists/:playlistId", element: <Playlists /> },
+                { path: "liked-videos", element: <VideoBrowse mode="liked" /> },
+                { path: "my-videos", element: <MyVideos /> },
+                { path: "upload", element: <VideoUpload /> },
+                { path: ":videoId", element: <VideoWatch /> },
+            ],
+        },
+        {
+            path: "/watch-history",
+            element: <Navigate to="/videos/watch-history" replace />,
+        },
+        {
+            path: "/playlists",
+            element: <Navigate to="/videos/playlists" replace />,
         },
     ],
 },
